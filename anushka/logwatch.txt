@@ -1,0 +1,34 @@
+1️⃣ Install Logwatch
+sudo apt install -y logwatch
+
+2️⃣ View Logwatch Manual
+man logwatch
+
+3️⃣ Run Logwatch for SSH Logs (Correct Command)
+
+Your transcript showed this failed:
+
+sudo logwatch --service sshd --range today --print   ❌ WRONG
+
+
+Correct version:
+
+sudo logwatch --service sshd --range Today --detail High --output stdout
+
+4️⃣ Check SSH Service Status
+sudo systemctl status ssh
+
+5️⃣ Generate an SSH Login Attempt
+
+(connect + wrong password to generate logs)
+
+ssh -l students 10.0.2.15
+
+
+(type wrong password twice → exit)
+
+6️⃣ Run Logwatch for ALL Services (Full Report)
+
+(This is exactly what produced the big output in your transcript.)
+
+sudo logwatch --service all --range Today --detail High --output stdout

@@ -1,0 +1,98 @@
+1️⃣ Update system & install Snort
+sudo apt update
+sudo apt install snort -y
+
+
+When it asks for network interface → usually:
+
+enp0s3
+
+
+2️⃣ Check Snort Version
+snort -V
+
+3️⃣ Run Snort in Packet Dump Mode (verbose)
+
+(This shows raw packets — exactly like in your transcript.)
+
+sudo snort -vde
+
+4️⃣ Run Snort in Logging Mode
+
+(This creates logs inside /var/log/snort.)
+
+sudo snort -dev -l /var/log/snort
+
+
+Stop with:
+
+CTRL + C
+
+5️⃣ Check the Snort Log Directory
+sudo ls /var/log/snort
+
+
+You will see something like:
+
+snort.alert.fast
+snort.log.<timestamp>
+
+6️⃣ Read Snort Log Using tcpdump
+
+Replace <filename> with the log file listed in step 5.
+
+Example:
+
+sudo tcpdump -r /var/log/snort/snort.log.1762421193
+
+7️⃣ Create a Custom IDS Rule
+
+Open the local rules file:
+
+sudo nano /etc/snort/rules/local.rules
+
+
+Add a sample rule:
+
+alert icmp any any -> any any (msg:"ICMP Packet Detected"; sid:1000001; rev:1;)
+
+
+Save → CTRL+O → ENTER → CTRL+X
+
+8️⃣ Enable Local Rules in snort.conf
+
+Open file:
+
+sudo nano /etc/snort/snort.conf
+
+
+Find this line:
+
+# include $RULE_PATH/local.rules
+
+
+Uncomment:
+
+include $RULE_PATH/local.rules
+
+
+Save & exit.
+
+9️⃣ Test Configuration (very important)
+sudo snort -T -c /etc/snort/snort.conf
+
+
+If there are warnings (duplicate rules, flowbits), ignore — your transcript also had them.
+
+🔟 Run Snort with the Enabled Rules
+sudo snort -A console -q -c /etc/snort/snort.conf
+
+
+Now ping to generate alerts:
+
+ping 8.8.8.8
+
+
+Snort will show:
+
+[**] [1:1000001:1] ICMP Packet Detected
